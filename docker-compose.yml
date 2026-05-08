@@ -1,0 +1,42 @@
+# docker-compose.yml
+# -------------------
+# Runs both FastAPI backend and Streamlit UI together with ONE command:
+#   docker-compose up
+#
+# Prerequisites: Docker Desktop installed (https://www.docker.com/products/docker-desktop)
+
+version: "3.8"
+
+services:
+
+  # ── FastAPI Backend ─────────────────────────────────────────────────────────
+  api:
+    build: .                              # build from the Dockerfile in this folder
+    container_name: doc_extraction_api
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"                       # expose FastAPI on http://localhost:8000
+    environment:
+      # Override settings inside Docker (Tesseract path is Linux path in container)
+      - DATABASE_URL=sqlite:///./documents.db
+      - TESSERACT_CMD=/usr/bin/tesseract  # Linux path inside the container
+      - OPENAI_API_KEY=${OPENAI_API_KEY}  # read from .env file on host machine
+      - OPENAI_MODEL=${OPENAI_MODEL:-gpt-3.5-turbo}
+      - UPLOAD_DIR=uploads
+    volumes:
+      - ./uploads:/app/uploads            # persist uploaded files
+      - ./logs:/app/logs                  # persist log files
+    restart: unless-stopped
+
+  # ── Streamlit UI ────────────────────────────────────────────────────────────
+  ui:
+    build: .                              # same image, different command
+    container_name: doc_extraction_ui
+    command: streamlit run ui/streamlit_app.py --server.port 8501 --server.address 0.0.0.0
+    ports:
+      - "8501:8501"                       # expose Streamlit on http://localhost:8501
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+    depends_on:
+      - api                               # start API first, then UI
+    restart: unless-stopped
