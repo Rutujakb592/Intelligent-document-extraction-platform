@@ -1,0 +1,37 @@
+# requirements.txt
+# -----------------
+# All Python dependencies for the Document Extraction Platform.
+# Install with:  pip install -r requirements.txt
+
+# ── Web Framework ─────────────────────────────────────────────────────────────
+fastapi==0.110.0            # FastAPI: modern, fast web framework for building APIs
+uvicorn[standard]==0.29.0   # Uvicorn: ASGI server to run FastAPI
+
+# ── UI ────────────────────────────────────────────────────────────────────────
+streamlit==1.33.0           # Streamlit: simple Python web UI framework
+
+# ── OCR ───────────────────────────────────────────────────────────────────────
+pytesseract==0.3.10         # pytesseract: Python wrapper for Tesseract OCR engine
+Pillow==10.3.0              # Pillow (PIL): image processing library used with OCR
+
+# ── LLM ───────────────────────────────────────────────────────────────────────
+openai==1.23.0              # openai: official Python SDK for OpenAI GPT API
+httpx==0.27.0               # httpx: HTTP client used by openai SDK (must be 0.27.x to avoid proxies conflict)
+
+# ── Database ──────────────────────────────────────────────────────────────────
+sqlalchemy==2.0.29          # SQLAlchemy: Python ORM for database operations
+psycopg2-binary==2.9.9      # psycopg2: PostgreSQL adapter for Python
+                            # (binary version = no C compilation needed)
+
+# ── Config & Validation ───────────────────────────────────────────────────────
+pydantic==2.7.0             # Pydantic v2: data validation using Python type hints
+pydantic-settings==2.2.1    # pydantic-settings: reads config from .env files
+
+# ── Logging ───────────────────────────────────────────────────────────────────
+loguru==0.7.2               # Loguru: beautiful, structured Python logging
+
+# ── HTTP Client (used by Streamlit to call FastAPI) ───────────────────────────
+requests==2.31.0            # requests: simple HTTP client for Python
+
+# ── File Upload ───────────────────────────────────────────────────────────────
+python-multipart==0.0.9     # required by FastAPI to handle form data + file uploads
